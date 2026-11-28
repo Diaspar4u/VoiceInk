@@ -369,9 +369,6 @@ struct VoiceInkApp: App {
             }
             .confettiCelebrationPresenter()
             .background(MainWindowRequestBridge(menuBarManager: menuBarManager))
-            .onAppear {
-                updaterViewModel.checkForUpdatesIfDue()
-            }
             .onReceive(
                 LifecycleObserver.shared.publisher(
                     for: [.applicationDidBecomeActive, .systemDidWake]
