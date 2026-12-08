@@ -73,6 +73,13 @@ fail() { printf 'error: %s\n' "$1" >&2; exit 1; }
 require_command() { command -v "$1" >/dev/null 2>&1 || fail "Required command not found: $1"; }
 read_plist_value() { plutil -extract "$2" raw "$1"; }
 
+assert_mutable_bundle() {
+    local locked
+    locked=$(/usr/bin/find "$1" \( -flags +uchg -o -flags +schg \) -print -quit) \
+        || fail "Cannot inspect bundle file flags: $1"
+    [[ -z "$locked" ]] || fail "Immutable file blocks native updates: $locked"
+}
+
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --build-number)
@@ -252,6 +259,7 @@ VERIFY_BEFORE_EXTRACTION="$(read_plist_value "$INFO_PLIST" SUVerifyUpdateBeforeE
 KEYCHAIN_PUBLIC_KEY="$("$GENERATE_KEYS" --account "$SPARKLE_ACCOUNT" -p)"
 [[ "$KEYCHAIN_PUBLIC_KEY" == "$APP_PUBLIC_KEY" ]] || fail 'Embedded Sparkle public key does not match the Keychain key'
 
+assert_mutable_bundle "$APP_PATH"
 log 'Packaging symlink-preserving Sparkle archive'
 ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$ARCHIVE_PATH"
 [[ -s "$ARCHIVE_PATH" ]] || fail 'Release archive is empty'
