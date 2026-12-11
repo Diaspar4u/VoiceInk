@@ -16,6 +16,7 @@ struct ForkVocabularyTests {
             vocabulary.enhancementSection == "Important Vocabulary: VoiceInk, Andrey",
             "Saved vocabulary keeps the existing enhancement prompt format"
         )
+        require(vocabulary.userMessageBlock.isEmpty, "Saved vocabulary is not duplicated in the user message")
         require(
             RecordingVocabulary.screenNames(in: "Tim Cook works at Apple in Cupertino.", language: "en").isEmpty,
             "Screen-derived names do not enter dictation vocabulary"
